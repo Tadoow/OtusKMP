@@ -16,6 +16,11 @@ kotlin {
         }
     }
 
+    js {
+        browser()
+        binaries.executable()
+    }
+
     listOf(
         iosX64(),
         iosArm64(),
@@ -25,12 +30,14 @@ kotlin {
             baseName = "shared"
             isStatic = false
             export(libs.kotlinx.coroutines)
+            export(libs.androidx.lifecycle.viewmodel)
         }
     }
 
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines)
+            api(libs.androidx.lifecycle.viewmodel)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

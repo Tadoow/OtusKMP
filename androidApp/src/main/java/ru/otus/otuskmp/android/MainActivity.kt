@@ -13,14 +13,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.otuskmp.CopyToClipboardManagerImpl
 import com.example.otuskmp.StopwatchViewModel
 
 class MainActivity : ComponentActivity() {
@@ -41,15 +44,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun StopWatchContent(modifier: Modifier = Modifier) {
-    // fixme: Use jetpack ViewModel for handling configuration changes
-    val viewModel = remember { StopwatchViewModel() }
-    val uiState by viewModel.uiState.collectAsState()
-
-    DisposableEffect(Unit) {
-        onDispose {
-            viewModel.onDestroy()
+    val context = LocalContext.current
+    val viewModel = viewModel<StopwatchViewModel>(factory = viewModelFactory {
+        initializer {
+            StopwatchViewModel(copyToClipboardManager = CopyToClipboardManagerImpl(context = context))
         }
-    }
+    })
+    val uiState by viewModel.uiState.collectAsState()
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -70,6 +71,11 @@ fun StopWatchContent(modifier: Modifier = Modifier) {
                 onClick = viewModel::onStopClicked
             ) {
                 Text("Stop")
+            }
+            TextButton(
+                onClick = viewModel::onCopyToClipboard
+            ) {
+                Text("Copy")
             }
         }
     }

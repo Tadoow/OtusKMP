@@ -1,9 +1,8 @@
 package com.example.otuskmp
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -13,8 +12,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
-class StopwatchViewModel {
-    private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+class StopwatchViewModel(
+    private val copyToClipboardManager: CopyToClipboardManager,
+) : ViewModel() {
     private var job: Job? = null
 
     private val _uiState = MutableStateFlow(
@@ -25,6 +25,10 @@ class StopwatchViewModel {
     )
     val uiState: AnyStateFlow<StopwatchUiState> = _uiState.wrapToAny()
 
+    fun onCopyToClipboard() {
+        copyToClipboardManager.copyToClipboard(_uiState.value.formattedTime)
+    }
+
     fun onStartClicked() {
         startTimer()
     }
@@ -34,7 +38,7 @@ class StopwatchViewModel {
     }
 
     fun onDestroy() {
-        coroutineScope.cancel()
+        viewModelScope.cancel()
     }
 
     private fun startTimer() {
@@ -53,7 +57,7 @@ class StopwatchViewModel {
                 val currentTime = currentTimeMillis()
                 _uiState.update { it.copy(currentTimeMillis = currentTime) }
             }
-            .launchIn(coroutineScope)
+            .launchIn(viewModelScope)
     }
 
     private fun tickerFlow(): Flow<Unit> {
